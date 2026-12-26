@@ -10,9 +10,12 @@ use App\Credits\Observers\MessageCreditObserver;
 use App\Credits\Services\CreditQuotaService;
 use App\Credits\Services\CreditService;
 use App\Http\Controllers\Subscribers\SubscribersImportController as AppSubscribersImportController;
+use App\Listeners\Webhooks\HandleSesWebhook as AppHandleSesWebhook;
 use App\Livewire\Setup;
 use App\Models\ApiToken;
+use App\Models\SesBounce;
 use App\Models\User;
+use App\Services\Webhooks\EmailWebhookService as AppEmailWebhookService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -22,9 +25,12 @@ use RuntimeException;
 use Sendportal\Base\Facades\Sendportal;
 use Sendportal\Base\Http\Controllers\Subscribers\SubscribersImportController as CoreSubscribersImportController;
 use Sendportal\Base\Interfaces\QuotaServiceInterface;
+use Sendportal\Base\Listeners\Webhooks\HandleSesWebhook as CoreHandleSesWebhook;
 use Sendportal\Base\Models\Campaign;
 use Sendportal\Base\Models\Message;
+use Sendportal\Base\Models\Subscriber;
 use Sendportal\Base\Models\Template;
+use Sendportal\Base\Services\Webhooks\EmailWebhookService as CoreEmailWebhookService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +45,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Suppression-safe CSV import (never re-subscribes bounced/complained/unsubscribed).
         $this->app->bind(CoreSubscribersImportController::class, AppSubscribersImportController::class);
+
+        $this->app->bind(CoreEmailWebhookService::class, AppEmailWebhookService::class);
+        $this->app->bind(CoreHandleSesWebhook::class, AppHandleSesWebhook::class);
     }
 
     public function boot(): void
@@ -63,6 +72,33 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $view->with('creditAvailable', $available);
+        });
+
+        View::composer('sendportal::subscribers.show', function ($view) {
+            $subscriber = $view->getData()['subscriber'] ?? null;
+            $bounceType = null;
+            $softBounceCount = 0;
+
+            if ($subscriber instanceof Subscriber && Schema::hasTable('sendportal_ses_bounces')) {
+                $latestBounce = SesBounce::query()
+                    ->where('workspace_id', $subscriber->workspace_id)
+                    ->where('subscriber_id', $subscriber->id)
+                    ->orderByDesc('bounced_at')
+                    ->orderByDesc('id')
+                    ->first();
+
+                $bounceType = $latestBounce?->bounce_type;
+                $softBounceCount = SesBounce::query()
+                    ->where('workspace_id', $subscriber->workspace_id)
+                    ->where('subscriber_id', $subscriber->id)
+                    ->where('bounce_type', SesBounce::TRANSIENT)
+                    ->count();
+            }
+
+            $view->with([
+                'sesBounceTypeLabel' => SesBounce::labelFor($bounceType),
+                'sesSoftBounceCount' => $softBounceCount,
+            ]);
         });
 
         View::composer('sendportal::partials.unlayer-editor', function ($view) {

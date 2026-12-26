@@ -66,5 +66,11 @@
     "Close": "Close",
     "Create Subscriber": "Create Subscriber",
     "Edit Subscriber": "Edit Subscriber",
-    "Cancel": "Cancel"
+    "Cancel": "Cancel",
+    "Bounce type": "Bounce type",
+    "Soft bounce count": "Soft bounce count",
+    "Permanent": "Permanent",
+    "Transient": "Transient",
+    "Undetermined": "Undetermined",
+    "None": "None"
 }

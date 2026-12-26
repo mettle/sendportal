@@ -101,5 +101,11 @@
     "Create Subscriber": "Abonnee toevoegen",
     "Edit Subscriber": "Abonnee bewerken",
     "New Subscriber": "Nieuwe abonnee",
-    "Subscribers": "Abonnees"
+    "Subscribers": "Abonnees",
+    "Bounce type": "Bounce-type",
+    "Soft bounce count": "Aantal zachte bounces",
+    "Permanent": "Permanent",
+    "Transient": "Tijdelijk",
+    "Undetermined": "Onbepaald",
+    "None": "Geen"
 }
