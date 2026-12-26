@@ -22,6 +22,7 @@ use Illuminate\Notifications\Notifiable;
  * @property int|null $current_workspace_id
  * @property string|null $remember_token
  * @property string $locale
+ * @property bool $is_admin
  * @property Carbon $created_at
  * @property Carbon updated_at
  *
@@ -44,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at',
         'password',
         'locale',
+        'is_admin',
     ];
 
     /**
@@ -60,6 +62,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_admin' => 'bool',
         ];
     }
 

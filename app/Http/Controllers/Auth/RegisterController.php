@@ -43,10 +43,16 @@ class RegisterController extends Controller
     public function showRegistrationForm(Request $request)
     {
         $invitation = $request->get('invitation');
+        $publicRegister = (bool) config('sendportal-host.auth.register', false);
 
         if ($invitation && $this->isInvalidInvitation($invitation)) {
-            return redirect('register')
+            // Invite-only installs have no open /register form to fall back to.
+            return redirect($publicRegister ? 'register' : 'login')
                 ->with('error', __('The invitation is no longer valid.'));
+        }
+
+        if (! $invitation && ! $publicRegister) {
+            abort(404);
         }
 
         return view('auth.register');
@@ -54,11 +60,18 @@ class RegisterController extends Controller
 
     protected function validator(array $data): ValidatorContract
     {
+        $invitationRules = [new ValidInvitation()];
+
+        if (! config('sendportal-host.auth.register', false)) {
+            // Owner-invite only: block open signup that would create a new workspace.
+            array_unshift($invitationRules, 'required');
+        }
+
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8'/*, 'confirmed'*/],
-            'invitation' => [new ValidInvitation()],
+            'invitation' => $invitationRules,
         ]);
     }
 
@@ -76,6 +89,11 @@ class RegisterController extends Controller
                 // Attach user to invited workspace.
                 $this->acceptInvitation->handle($user, $this->getInvitationFromToken($token));
             } else {
+                abort_unless(
+                    (bool) config('sendportal-host.auth.register', false),
+                    404
+                );
+
                 // Create a new workspace and attach as owner.
                 $this->createWorkspace->handle($user, $data['company_name'], Workspace::ROLE_OWNER);
             }

@@ -1,5 +1,7 @@
 @auth()
     <ul class="navbar-nav flex-row ml-md-auto d-md-flex">
+        @include('layouts.header.creditsBalance')
+
         @php $workspaces = auth()->user()->workspaces @endphp
 
         @if (count($workspaces) == 1)
@@ -48,9 +50,21 @@
                 <a class="dropdown-item px-3" href="{{ route('workspaces.index') }}"><i
                             class="fas fa-layer-group mr-2 color-gray-300"></i>{{ __('Workspaces') }}</a>
 
+                {{-- Credits --}}
+                <a class="dropdown-item px-3" href="{{ route('credits.history') }}"><i
+                            class="fas fa-coins mr-2 color-gray-300"></i>{{ __('Credits') }}</a>
+
                 {{-- API Tokens --}}
                 <a class="dropdown-item px-3" href="{{ route('api-tokens.index') }}"><i
                             class="fas fa-layer-group mr-2 color-gray-300"></i>{{ __('API Tokens') }}</a>
+
+                @if (auth()->user()->is_admin)
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item px-3" href="{{ route('admin.credits.overview') }}"><i
+                                class="fas fa-shield-alt mr-2 color-gray-300"></i>{{ __('Credits admin') }}</a>
+                    <a class="dropdown-item px-3" href="{{ route('admin.ai-skills.index') }}"><i
+                                class="fas fa-magic mr-2 color-gray-300"></i>{{ __('AI skills') }}</a>
+                @endif
 
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item px-3" href="{{ route('logout') }}"

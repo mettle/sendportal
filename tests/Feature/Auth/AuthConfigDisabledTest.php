@@ -17,6 +17,7 @@ class AuthConfigDisabledTest extends TestCase
     public function setUp(): void
     {
         putenv('SENDPORTAL_REGISTER=false');
+        putenv('SENDPORTAL_INVITE=false');
         putenv('SENDPORTAL_PASSWORD_RESET=false');
 
         parent::setUp();

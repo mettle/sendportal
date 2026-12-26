@@ -20,7 +20,9 @@ class NewUserInvitationTest extends TestCase
 
     public function setUp(): void
     {
+        // Public register on so bare /register remains available for invalid-invite redirects.
         putenv('SENDPORTAL_REGISTER=true');
+        putenv('SENDPORTAL_INVITE=true');
 
         parent::setUp();
     }

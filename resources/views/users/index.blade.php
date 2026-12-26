@@ -98,11 +98,74 @@
             @if ( auth()->user()->ownsCurrentWorkspace())
                 <div class="card mt-3">
                     <div class="card-header">
+                        {{ __('Create User') }}
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3">{{ __('Create an account with a temporary password and add them to this workspace. They can sign in immediately.') }}</p>
+
+                        <form action="{{ route('users.store') }}" method="post">
+                            @csrf
+
+                            <div class="form-group row">
+                                <label for="create-user-name" class="col-sm-2 col-form-label">{{ __('Name') }}</label>
+                                <div class="col-sm-6">
+                                    <input type="text" id="create-user-name" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required>
+                                    @error('name')
+                                        <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="create-user-email" class="col-sm-2 col-form-label">{{ __('Email Address') }}</label>
+                                <div class="col-sm-6">
+                                    <input type="email" id="create-user-email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required>
+                                    @error('email')
+                                        <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="create-user-password" class="col-sm-2 col-form-label">{{ __('Temporary password') }}</label>
+                                <div class="col-sm-6">
+                                    <input type="text" id="create-user-password" class="form-control @error('password') is-invalid @enderror" name="password" value="{{ old('password') }}" required autocomplete="new-password" minlength="8">
+                                    @error('password')
+                                        <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label for="create-user-role" class="col-sm-2 col-form-label">{{ __('Role') }}</label>
+                                <div class="col-sm-6">
+                                    <select id="create-user-role" class="form-control @error('role') is-invalid @enderror" name="role" required>
+                                        <option value="{{ \App\Models\Workspace::ROLE_MEMBER }}" @selected(old('role', \App\Models\Workspace::ROLE_MEMBER) === \App\Models\Workspace::ROLE_MEMBER)>{{ __('Member') }}</option>
+                                        <option value="{{ \App\Models\Workspace::ROLE_OWNER }}" @selected(old('role') === \App\Models\Workspace::ROLE_OWNER)>{{ __('Owner') }}</option>
+                                    </select>
+                                    @error('role')
+                                        <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                                    @enderror
+                                    <small class="form-text text-muted">{{ __('Owner here is the workspace role label. The primary workspace owner (who can manage members) stays unchanged.') }}</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group row mb-0">
+                                <div class="offset-sm-2 col-sm-10">
+                                    <input type="submit" class="btn btn-md btn-primary" value="{{ __('Create User') }}">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header">
                         {{ __('Invite User') }}
                     </div>
                     <div class="card-body">
 
-                        @if(config('sendportal-host.auth.register'))
+                        @if(config('sendportal-host.auth.invite') || config('sendportal-host.auth.register'))
 
                             <form action="{{ route('users.invitations.store') }}" method="post">
 
@@ -123,7 +186,7 @@
 
                         @else
 
-                            <p class="empty-table-text">In order to invite users, you have to enable registration in the Sendportal configuration file.</p>
+                            <p class="empty-table-text">{{ __('Inviting users is disabled. Set SENDPORTAL_INVITE=true in the environment (owner invites only; public signup stays off when SENDPORTAL_REGISTER=false).') }}</p>
 
                         @endif
 
