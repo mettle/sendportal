@@ -72,5 +72,12 @@
     "Permanent": "Permanent",
     "Transient": "Transient",
     "Undetermined": "Undetermined",
-    "None": "None"
+    "None": "None",
+    "Bounces and complaints": "Bounces and complaints",
+    "Hard bounces": "Hard bounces",
+    "Soft bounces": "Soft bounces",
+    "Spam complaints": "Spam complaints",
+    "Hard bounce rate": "Hard bounce rate",
+    "Soft bounce rate": "Soft bounce rate",
+    "Spam complaint rate": "Spam complaint rate"
 }

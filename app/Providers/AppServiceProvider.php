@@ -15,6 +15,7 @@ use App\Livewire\Setup;
 use App\Models\ApiToken;
 use App\Models\SesBounce;
 use App\Models\User;
+use App\Services\Campaigns\CampaignBounceOverviewService;
 use App\Services\Webhooks\EmailWebhookService as AppEmailWebhookService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Schema;
@@ -72,6 +73,25 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $view->with('creditAvailable', $available);
+        });
+
+        View::composer('sendportal::campaigns.reports.index', function ($view) {
+            $campaign = $view->getData()['campaign'] ?? null;
+            $overview = [
+                'sent' => 0,
+                'hard_bounces' => 0,
+                'soft_bounces' => 0,
+                'complaints' => 0,
+                'hard_bounce_rate' => 0.0,
+                'soft_bounce_rate' => 0.0,
+                'complaint_rate' => 0.0,
+            ];
+
+            if ($campaign instanceof Campaign) {
+                $overview = app(CampaignBounceOverviewService::class)->forCampaign($campaign);
+            }
+
+            $view->with('bounceOverview', $overview);
         });
 
         View::composer('sendportal::subscribers.show', function ($view) {

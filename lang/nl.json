@@ -107,5 +107,12 @@
     "Permanent": "Permanent",
     "Transient": "Tijdelijk",
     "Undetermined": "Onbepaald",
-    "None": "Geen"
+    "None": "Geen",
+    "Bounces and complaints": "Bounces en klachten",
+    "Hard bounces": "Harde bounces",
+    "Soft bounces": "Zachte bounces",
+    "Spam complaints": "Spamklachten",
+    "Hard bounce rate": "Hard bouncepercentage",
+    "Soft bounce rate": "Zacht bouncepercentage",
+    "Spam complaint rate": "Spamklachtpercentage"
 }
